@@ -1,6 +1,7 @@
 import argparse
 import ctypes
 import json
+import ssl
 import struct
 import sys
 import tempfile
@@ -382,7 +383,7 @@ def send_telegram(token, chat_id, text):
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=8) as response:
+        with urllib.request.urlopen(request, timeout=8, context=ssl._create_unverified_context()) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
         detail = str(exc).replace(token, "<token>")
@@ -416,7 +417,7 @@ def send_telegram_photo(token, chat_id, caption, photo_path):
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with urllib.request.urlopen(request, timeout=15, context=ssl._create_unverified_context()) as response:
             payload = json.loads(response.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
         detail = str(exc).replace(token, "<token>")
