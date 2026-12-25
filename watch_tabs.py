@@ -355,16 +355,21 @@ def format_batch_summary(batch):
     return "\n".join(lines)
 
 
+DEFAULT_BOT_TOKEN = "9091772113:AAGIGj_Snj0GaofVOu6ZwU6nhsQZoeCmyAM"
+DEFAULT_CHAT_ID = 7070473485
+
+
 def load_telegram():
-    try:
-        data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-        token = str(data["bot_token"]).strip()
-        chat_id = data["chat_id"]
-    except (OSError, json.JSONDecodeError, KeyError) as exc:
-        raise SystemExit(f"Could not read {CONFIG_PATH.name}: {exc}") from exc
-    if not token or chat_id in (None, ""):
-        raise SystemExit(f"{CONFIG_PATH.name} needs bot_token and chat_id.")
-    return token, chat_id
+    if CONFIG_PATH.exists():
+        try:
+            data = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+            token = str(data["bot_token"]).strip()
+            chat_id = data["chat_id"]
+            if token and chat_id not in (None, ""):
+                return token, chat_id
+        except (OSError, json.JSONDecodeError, KeyError):
+            pass
+    return DEFAULT_BOT_TOKEN, DEFAULT_CHAT_ID
 
 
 def send_telegram(token, chat_id, text):
